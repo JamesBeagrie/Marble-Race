@@ -10,11 +10,13 @@
 
 bool setup(Context* context) {
     Ball ball({0.0f,0.0f}, {-10.0f,5.521f}, {10.0f,10.0f});
-    createCircleHell(context->gameContext.environment, {0.0f,0.0f}, 10.0f, 200.0f, 50.0f, 50, 5, 100);
+    createWaveBowl(context->gameContext.environment, {0.0f,0.0f}, 1000.0f, 200.0f, 300);
     context->gameContext.ball = ball;
 
     context->cameraFollowType = FollowType::ball_delayed;
     context->cameraPos = {0.0f,0.0f};
+
+    context->state = State::main_menu;
     return true;
 }
 
@@ -24,6 +26,23 @@ void update(Context* context) {
         context->gameContext.ball.p = mousePos;
         context->gameContext.ball.v = {0.0f,0.0f};
     }               
+
+    if (IsKeyDown(87)) {
+        std::cout << "W" << std::endl;
+        context->gameContext.ball.v += {0.0f,0.1f};
+    }
+    if (IsKeyDown(65)) {
+        std::cout << "A" << std::endl;
+        context->gameContext.ball.v += {-0.1f,0.0f};
+    }
+    if (IsKeyDown(83)) {
+        std::cout << "S" << std::endl;
+        context->gameContext.ball.v += {0.0f,-0.1f};
+    }
+    if (IsKeyDown(68)) {
+        std::cout << "D" << std::endl;
+        context->gameContext.ball.v += {0.1f,0.0f};
+    }
 
     switch(context->cameraFollowType) {
         case FollowType::ball:
@@ -39,7 +58,7 @@ void update(Context* context) {
     for (auto& obj : context->gameContext.environment) {
         obj->update();
     }
-    context->gameContext.ball.update(context->gameContext.environment);
+    context->gameContext.ball.update(context->gameContext);
 }
 
 void draw(Context* context) {
@@ -49,8 +68,21 @@ void draw(Context* context) {
         obj->draw(context);
     }
     context->gameContext.ball.draw(context);
-    screenText();
+    gameScreenText();
     EndDrawing();
+}
+
+void drawMainScreen(Context* context) {
+    BeginDrawing();
+    ClearBackground(BLACK);
+    mainScreenText();
+    EndDrawing();
+}
+
+void updateMainScreen(Context* context) {
+    if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        context->state = State::game;
+    }
 }
 
 //
@@ -73,8 +105,19 @@ int main(void)
 
     while (!WindowShouldClose())
     {
-        update(&context);
-        draw(&context);
+        switch (context.state) {
+            case State::main_menu:
+                updateMainScreen(&context);
+                drawMainScreen(&context);
+                break;
+
+            case State::game:
+                update(&context);
+                draw(&context);
+                break;
+            default:
+            break;
+        }
     }
     CloseWindow();
     return 0;

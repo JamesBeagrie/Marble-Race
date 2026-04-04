@@ -10,19 +10,28 @@ enum class FollowType {
     ball,
     ball_delayed,
     mouse,
-    none,
+    none
+};
+
+enum class State {
+    main_menu,
+    game
 };
 
 class GameContext {
     public:
     std::vector<std::unique_ptr<Object>> environment;
     Ball ball;
+    bool onGround;
 };
 
 class Context {
     public:
     FollowType cameraFollowType;
     vec2 cameraPos;
+
+    State state;
+
     GameContext gameContext;
 };
 

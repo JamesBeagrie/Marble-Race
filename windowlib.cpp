@@ -3,8 +3,12 @@
 #include "object.h"
 #include "context.h"
 
-void screenText() {
+void gameScreenText() {
     DrawFPS(5,5);
+}
+
+void mainScreenText() {
+    DrawFPS(200,200);
 }
 
 vec2 formatWindowVec2(Context* context, const vec2& v) {

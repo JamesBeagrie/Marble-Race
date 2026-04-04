@@ -1,14 +1,6 @@
-Hi! Who ever sees this...
+Hi!
 
-This is my attempt at making the ball bouncing in circle that is seen in a lot of instagram videos. And more! If I'm feeling really motivated.
-
-Uses swept collision edge-sphere logic.
-
-I decided to do it a bit differently where it uses swept collision detection based on the algorithm found here: https://www.peroxide.dk/papers/collision/collision.pdf
-
-I'm sorry if the code is a bit janky!
-
-Feel free to use as you would like!
+This is a modified version of my ball-bounce project which uses the same collision logic to create a speed game where you control a ball.
 
 ---
 

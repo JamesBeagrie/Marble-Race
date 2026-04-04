@@ -46,8 +46,13 @@ void createPolygon(Object* obj, int sides, vec2 c, float radius) {
     }
 }
 
-//needs to be reworked for new versions
-void createWaveBowl(Object* obj, vec2 c, float width, float height, int segments) {
+void createWaveBowl(std::vector<std::unique_ptr<Object>>& environment, vec2 c, float width, float height, int segments) {
+    std::unique_ptr<Object> obj = std::make_unique<Object>();
+
+    obj->centre = c;
+    obj->isDead = false;
+    obj->isMoving = false;
+
     float startX = c.x - width * 0.5;
     float dx = width / segments;
 
@@ -64,8 +69,9 @@ void createWaveBowl(Object* obj, vec2 c, float width, float height, int segments
         vec2 d1 = {0.0f,0.0f};
         vec2 d2 = {0.0f,0.0f};
 
-        obj->e.push_back(std::make_unique<Edge>(p1,p2,d1,d2));
+        obj->e.push_back(std::make_unique<Edge>(p2,p1,d1,d2));
     }
+    environment.push_back(std::move(obj));
 }
 
 void createCircle(Object* obj, vec2 c, float ballRadius, float r, int segments, int holeSegments) {

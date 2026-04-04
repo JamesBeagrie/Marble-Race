@@ -21,7 +21,7 @@ void Ball::draw(Context* context) {
     DrawCircle(static_cast<int>(drawPos.x), static_cast<int>(drawPos.y), static_cast<float>(r.x), SKYBLUE);
 }
 
-vec2 Ball::collideWithWorld(std::vector<std::unique_ptr<Object>>& environment, CollisionPacket* collisionPackage, const vec2& pos, const vec2& vel, vec2* finalVelocity, int collisionRecursionDepth) {
+vec2 Ball::collideWithWorld(GameContext& context, CollisionPacket* collisionPackage, const vec2& pos, const vec2& vel, vec2* finalVelocity, int collisionRecursionDepth) {
     const float epsilon = 1e-7f;
     const float vLen = vel.len();
 
@@ -34,13 +34,15 @@ vec2 Ball::collideWithWorld(std::vector<std::unique_ptr<Object>>& environment, C
     collisionPackage->basePoint = pos;
     collisionPackage->foundCollision = false;
 
-    for (auto& obj : environment) {
+    for (auto& obj : context.environment) {
         obj->checkCollision(collisionPackage);
     }
 
     if (collisionPackage->foundCollision == false)  {
+        context.onGround = false;
         return pos + vel;
     }
+    context.onGround = true;
 
     // start of edge check
     CollisionResponseData collisionResponseData;
@@ -50,7 +52,7 @@ vec2 Ball::collideWithWorld(std::vector<std::unique_ptr<Object>>& environment, C
         std::cout << "Hit Detector Edge" << std::endl;
         collisionPackage->nearestObj->isDead = true;
         collisionRecursionDepth++;
-        return collideWithWorld(environment, collisionPackage, pos, vel, finalVelocity, collisionRecursionDepth);
+        return collideWithWorld(context, collisionPackage, pos, vel, finalVelocity, collisionRecursionDepth);
     }
     // end of edge check
 
@@ -74,10 +76,10 @@ vec2 Ball::collideWithWorld(std::vector<std::unique_ptr<Object>>& environment, C
     newVelocityVector = newVelocityVector * (1.0f - t);
 
     collisionRecursionDepth++;
-    return collideWithWorld(environment, collisionPackage, newBasePoint, newVelocityVector, finalVelocity, collisionRecursionDepth);
+    return collideWithWorld(context, collisionPackage, newBasePoint, newVelocityVector, finalVelocity, collisionRecursionDepth);
 }
 
-void Ball::updateCollisions(std::vector<std::unique_ptr<Object>>& environment, CollisionPacket* collisionPackage, const vec2& pos, const vec2& vel, const vec2& radius) {
+void Ball::updateCollisions(GameContext& context, CollisionPacket* collisionPackage, const vec2& pos, const vec2& vel, const vec2& radius) {
     collisionPackage->R2Position = pos;
     collisionPackage->R2Velocity = vel;
     collisionPackage->eRadius = radius;
@@ -86,7 +88,7 @@ void Ball::updateCollisions(std::vector<std::unique_ptr<Object>>& environment, C
     vec2 eSpaceVelocity = collisionPackage->R2Velocity / collisionPackage->eRadius;
 
     vec2 finalVelocity = eSpaceVelocity;
-    vec2 finalPosition = collideWithWorld(environment, collisionPackage, eSpacePosition,eSpaceVelocity, &finalVelocity, 0);
+    vec2 finalPosition = collideWithWorld(context, collisionPackage, eSpacePosition,eSpaceVelocity, &finalVelocity, 0);
     
     updateCollisionData(collisionPackage, finalPosition, finalVelocity);
 }
@@ -96,10 +98,10 @@ void Ball::updateCollisionData(CollisionPacket* collisionPackage, const vec2& po
     v = vel * collisionPackage->eRadius;
 }
 
-void Ball::update(std::vector<std::unique_ptr<Object>>& environment) {
+void Ball::update(GameContext& context) {
     v = v + g;
     CollisionPacket collisionPackage;
-    updateCollisions(environment, &collisionPackage, p, v, r);
+    updateCollisions(context, &collisionPackage, p, v, r);
     float e2 = calculateEnergy();
     //std::cout << std::fixed << std::setprecision(8) << "Energy: " << e2 << std::endl;
 }
